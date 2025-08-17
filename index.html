@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape Shifter Tic Tac Toe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: pulse 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ffdd00;
+            font-weight: bold;
+        }
+        
+        .game-info {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 150px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .game-container {
+            position: relative;
+            margin: 30px auto;
+            width: 400px;
+            height: 400px;
+            perspective: 1000px;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            width: 100%;
+            height: 100%;
+            transition: transform 1s ease;
+        }
+        
+        .cell {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.03);
+        }
+        
+        .cell.x {
+            color: #ff6b6b;
+        }
+        
+        .cell.o {
+            color: #4ecdc4;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 94, 98, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 94, 98, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            height: 40px;
+            color: #ffdd00;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .rotation-indicator {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #ffcc00;
+        }
+        
+        .rotation-bars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .rotation-bar {
+            width: 40px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+        
+        .rotation-bar.active {
+            background: #ffcc00;
+            box-shadow: 0 0 10px #ffcc00;
+        }
+        
+        .rotation-animation {
+            animation: rotateBoard 1s ease forwards;
+        }
+        
+        @keyframes rotateBoard {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(90deg); }
+        }
+        
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.6); }
+            100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        }
+        
+        .win-line {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 10;
+        }
+        
+        .win-animation {
+            animation: winPulse 1.5s infinite;
+        }
+        
+        @keyframes winPulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        @media (max-width: 500px) {
+            .game-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .cell {
+                font-size: 3rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sync-alt"></i> SHAPE SHIFTER</h1>
+            <div class="subtitle">Every 3 moves, the board rotates 90 degrees! Adapt or lose!</div>
+        </header>
+        
+        <div class="game-info">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">CURRENT PLAYER</div>
+                    <div class="stat-value" id="current-player">X</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">MOVES</div>
+                    <div class="stat-value" id="move-counter">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">ROTATIONS</div>
+                    <div class="stat-value" id="rotation-counter">0</div>
+                </div>
+            </div>
+            
+            <div class="rotation-indicator">
+                Next rotation in: 
+                <div class="rotation-bars">
+                    <div class="rotation-bar" id="bar1"></div>
+                    <div class="rotation-bar" id="bar2"></div>
+                    <div class="rotation-bar" id="bar3"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-container">
+            <div class="board" id="game-board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+        </div>
+        
+        <div class="message" id="message">Player X's turn</div>
+        
+        <div class="controls">
+            <button id="reset-btn"><i class="fas fa-redo"></i> RESET GAME</button>
+            <button id="how-btn"><i class="fas fa-question-circle"></i> HOW TO PLAY</button>
+        </div>
+        
+        <footer>
+            <p>Challenge your strategy in this rotating Tic Tac Toe game | Every 3 moves the board rotates 90°</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game state
+            const gameState = {
+                board: Array(9).fill(''),
+                currentPlayer: 'X',
+                gameActive: true,
+                moveCount: 0,
+                rotationCount: 0,
+                winCombinations: [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                    [0, 4, 8], [2, 4, 6]             // diagonals
+                ]
+            };
+            
+            // DOM elements
+            const boardElement = document.getElementById('game-board');
+            const cells = document.querySelectorAll('.cell');
+            const messageElement = document.getElementById('message');
+            const currentPlayerElement = document.getElementById('current-player');
+            const moveCounterElement = document.getElementById('move-counter');
+            const rotationCounterElement = document.getElementById('rotation-counter');
+            const resetButton = document.getElementById('reset-btn');
+            const howButton = document.getElementById('how-btn');
+            const rotationBars = [
+                document.getElementById('bar1'),
+                document.getElementById('bar2'),
+                document.getElementById('bar3')
+            ];
+            
+            // Initialize game
+            initGame();
+            
+            function initGame() {
+                gameState.board.fill('');
+                gameState.currentPlayer = 'X';
+                gameState.gameActive = true;
+                gameState.moveCount = 0;
+                gameState.rotationCount = 0;
+                
+                updateUI();
+                resetRotationBars();
+                
+                // Add event listeners
+                cells.forEach(cell => {
+                    cell.addEventListener('click', handleCellClick);
+                    cell.classList.remove('x', 'o');
+                    cell.textContent = '';
+                });
+                
+                boardElement.style.transform = 'rotate(0deg)';
+                document.querySelectorAll('.win-line').forEach(el => el.remove());
+            }
+            
+            function handleCellClick(event) {
+                const cell = event.target;
+                const index = parseInt(cell.getAttribute('data-index'));
+                
+                // Check if cell is empty and game is active
+                if (gameState.board[index] !== '' || !gameState.gameActive) {
+                    return;
+                }
+                
+                // Update board state
+                gameState.board[index] = gameState.currentPlayer;
+                cell.textContent = gameState.currentPlayer;
+                cell.classList.add(gameState.currentPlayer.toLowerCase());
+                
+                // Check for win
+                if (checkWin()) {
+                    endGame(false);
+                    return;
+                }
+                
+                // Check for draw
+                if (gameState.moveCount === 8) {
+                    endGame(true);
+                    return;
+                }
+                
+                // Update game state
+                gameState.moveCount++;
+                gameState.currentPlayer = gameState.currentPlayer === 'X' ? 'O' : 'X';
+                
+                // Update rotation bars
+                updateRotationBars();
+                
+                // Check for rotation
+                if (gameState.moveCount % 3 === 0) {
+                    rotateBoard();
+                }
+                
+                updateUI();
+            }
+            
+            function rotateBoard() {
+                gameState.rotationCount++;
+                
+                // Create a copy of the current board
+                const oldBoard = [...gameState.board];
+                
+                // Apply 90° clockwise rotation mapping
+                const rotationMap = [6, 3, 0, 7, 4, 1, 8, 5, 2];
+                const newBoard = Array(9).fill('');
+                
+                rotationMap.forEach((newIndex, oldIndex) => {
+                    newBoard[newIndex] = oldBoard[oldIndex];
+                });
+                
+                // Update the game board
+                gameState.board = newBoard;
+                
+                // Add rotation animation
+                boardElement.classList.add('rotation-animation');
+                setTimeout(() => {
+                    boardElement.classList.remove('rotation-animation');
+                    updateBoardDisplay();
+                }, 1000);
+                
+                resetRotationBars();
+            }
+            
+            function updateBoardDisplay() {
+                cells.forEach((cell, index) => {
+                    cell.textContent = gameState.board[index];
+                    cell.className = 'cell';
+                    if (gameState.board[index] === 'X') {
+                        cell.classList.add('x');
+                    } else if (gameState.board[index] === 'O') {
+                        cell.classList.add('o');
+                    }
+                });
+            }
+            
+            function checkWin() {
+                for (let combination of gameState.winCombinations) {
+                    const [a, b, c] = combination;
+                    if (gameState.board[a] && 
+                        gameState.board[a] === gameState.board[b] && 
+                        gameState.board[a] === gameState.board[c]) {
+                        
+                        // Visualize winning line
+                        drawWinningLine(combination);
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            function drawWinningLine(combination) {
+                // Calculate positions for the winning line
+                const cellSize = cells[0].offsetWidth;
+                const boardRect = boardElement.getBoundingClientRect();
+                const containerRect = boardElement.parentElement.getBoundingClientRect();
+                
+                const startCell = cells[combination[0]];
+                const endCell = cells[combination[2]];
+                
+                const startRect = startCell.getBoundingClientRect();
+                const endRect = endCell.getBoundingClientRect();
+                
+                const startX = startRect.left - containerRect.left + cellSize/2;
+                const startY = startRect.top - containerRect.top + cellSize/2;
+                const endX = endRect.left - containerRect.left + cellSize/2;
+                const endY = endRect.top - containerRect.top + cellSize/2;
+                
+                // Create line element
+                const line = document.createElement('div');
+                line.className = 'win-line win-animation';
+                
+                // Set line position and dimensions
+                const length = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+                const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+                
+                line.style.width = `${length}px`;
+                line.style.height = '8px';
+                line.style.borderRadius = '4px';
+                line.style.left = `${startX}px`;
+                line.style.top = `${startY}px`;
+                line.style.transform = `rotate(${angle}deg)`;
+                line.style.transformOrigin = 'top left';
+                
+                document.querySelector('.game-container').appendChild(line);
+            }
+            
+            function endGame(isDraw) {
+                gameState.gameActive = false;
+                
+                if (isDraw) {
+                    messageElement.textContent = "It's a Draw!";
+                    messageElement.style.color = "#ffcc00";
+                } else {
+                    messageElement.textContent = `Player ${gameState.currentPlayer} Wins!`;
+                    messageElement.style.color = gameState.currentPlayer === 'X' ? "#ff6b6b" : "#4ecdc4";
+                }
+            }
+            
+            function updateUI() {
+                currentPlayerElement.textContent = gameState.currentPlayer;
+                currentPlayerElement.style.color = gameState.currentPlayer === 'X' ? "#ff6b6b" : "#4ecdc4";
+                moveCounterElement.textContent = gameState.moveCount;
+                rotationCounterElement.textContent = gameState.rotationCount;
+                
+                if (gameState.gameActive) {
+                    messageElement.textContent = `Player ${gameState.currentPlayer}'s turn`;
+                    messageElement.style.color = "#ffdd00";
+                }
+            }
+            
+            function updateRotationBars() {
+                const barsToActivate = gameState.moveCount % 3;
+                
+                rotationBars.forEach((bar, index) => {
+                    bar.classList.toggle('active', index < barsToActivate);
+                });
+            }
+            
+            function resetRotationBars() {
+                rotationBars.forEach(bar => bar.classList.remove('active'));
+            }
+            
+            // Event listeners
+            resetButton.addEventListener('click', initGame);
+            
+            howButton.addEventListener('click', () => {
+                alert("HOW TO PLAY:\n\n1. Players take turns placing X and O on the board\n2. Every 3 moves (both players combined), the board rotates 90°\n3. The first player to get 3 in a row wins!\n\nStrategy Tip: Plan for the rotation as it will shift all positions!");
+            });
+            
+            // Initial rotation bars setup
+            resetRotationBars();
+        });
+    </script>
+</body>
+</html>
